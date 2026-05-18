@@ -1,21 +1,14 @@
 import allure
-import requests
 
-from data import BASE_URL, Endpoints, ErrorMessages, LoginData
+from data import ErrorMessages, LoginData
+from helpers import login_user
 
 
 @allure.feature("Логин пользователя")
 class TestUserLogin:
     @allure.title("Логин существующего пользователя")
     def test_login_existing_user(self, registered_user):
-        # Тест проверяет успешный вход существующего пользователя
-        response = requests.post(
-            f"{BASE_URL}{Endpoints.AUTH_LOGIN}",
-            json={
-                "email": registered_user["email"],
-                "password": registered_user["password"],
-            },
-        )
+        response = login_user(registered_user["email"], registered_user["password"])
         assert response.status_code == 200
         data = response.json()
         assert data["success"] is True
@@ -25,11 +18,8 @@ class TestUserLogin:
 
     @allure.title("Логин с неверным email и паролем")
     def test_login_wrong_credentials(self):
-        # Тест проверяет, что при неверных учётных данных возвращается ошибка 401
-        response = requests.post(
-            f"{BASE_URL}{Endpoints.AUTH_LOGIN}",
-            json=LoginData.get_wrong_credentials_payload(),
-        )
+        credentials = LoginData.get_wrong_credentials_payload()
+        response = login_user(credentials["email"], credentials["password"])
         assert response.status_code == 401
         data = response.json()
         assert data["success"] is False
